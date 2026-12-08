@@ -128,7 +128,7 @@ footer b{color:var(--muted);font-weight:600}
       <pre><code>dig +short @1.1.1.1 dnshu.kz.ci CNAME
 curl -s -o /dev/null -w '%{http_code}\n' http://dnshu.kz.ci
 echo | openssl s_client -servername dnshu.kz.ci -connect dnshu.kz.ci:443 2>/dev/null | openssl x509 -noout -subject</code></pre>
-      <p>证书主体若仍是 <code>CN=*.github.io</code>，说明 Pages 的专用证书还在签发队列，此时浏览器报证书不匹配。</p>
+      <p>若 <code>https://</code> 拿到的仍是 <code>CN=*.github.io</code> 通用证书，说明 Pages 没签出专用证书。对新后缀这通常不是排队，而是请求直接失败（见坑 11）。</p>
     </div></div>
   </section>
 
@@ -145,7 +145,7 @@ echo | openssl s_client -servername dnshu.kz.ci -connect dnshu.kz.ci:443 2>/dev/
       <div class="trap"><div class="t"><span class="n">08</span>网页编辑器焦点错位</div><p>新建文件页点击坐标常落在文件名框，整段 HTML 写进文件名。务必先输入探针文本、截图确认焦点在代码区，再全选替换。</p></div>
       <div class="trap"><div class="t"><span class="n">09</span>快捷键格式不兼容</div><p>自动化键盘组合需写成按键数组（Command 与 a 分开），写成 <code>Meta+A</code> 字符串会报 unsupported key。</p></div>
       <div class="trap"><div class="t"><span class="n">10</span>滚动动作超时</div><p>部分环境 scroll 调用会超时。改用「点击空白处 + 按 End 键」滚动到底部，更稳。</p></div>
-      <div class="trap"><div class="t"><span class="n">11</span>HTTPS 证书排队很久</div><p>绑定成功不等于立刻可 HTTPS。未签发时 <code>https://</code> 返回 <code>*.github.io</code> 通用证书，Chrome 会白屏。先用 <code>http://</code> 访问，签发后再勾 Enforce HTTPS。</p></div>
+      <div class="trap"><div class="t"><span class="n">11</span>HTTPS 证书根本签不出来</div><p>Pages 设置页报 <code>Certificate Request Error</code>，等多久都不会自动好（新后缀在 Let's Encrypt 侧受额度与风控影响）。解法：把整域 NS 委托给 Cloudflare，加一条橙云 CNAME 指回 <code>adnshu.github.io</code>，SSL 模式设 Flexible，由边缘签 Universal SSL；GitHub 侧 Enforce HTTPS 必须保持关闭，否则回源 301 成死循环。</p></div>
       <div class="trap"><div class="t"><span class="n">12</span>本机代理伪造 DNS</div><p>代理会把解析结果变成 <code>198.18.0.x</code> fake-IP，看起来像“没解析”。验证必须走 <code>dig @1.1.1.1</code> 等公共 DNS。</p></div>
     </div>
   </section>
